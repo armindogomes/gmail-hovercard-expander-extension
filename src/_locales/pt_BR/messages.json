@@ -1,0 +1,10 @@
+{
+  "name": {
+    "message": "Expandir Hovercard do Gmail",
+    "description": "Nome da extensão."
+  },
+  "description": {
+    "message": "Expande o cartão de contato do Gmail para exibir nomes e endereços de e-mail completos, sem reticências (...).",
+    "description": "Descrição da extensão."
+  }
+}
