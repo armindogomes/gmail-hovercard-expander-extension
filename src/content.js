@@ -78,13 +78,23 @@
     });
   }
 
+  const expandedElements = new WeakSet();
+
   function expandCardText() {
+    // Leituras antes das escritas: intercalá-las força um recálculo de layout por elemento.
+    const matches = [];
     document.querySelectorAll('div, c-wiz').forEach((el) => {
+      if (expandedElements.has(el)) return;
       const cs = getComputedStyle(el);
       if (cs.width === CARD_ORIGINAL_WIDTH || cs.maxWidth === CARD_ORIGINAL_WIDTH) {
-        setImportant(el, 'width', '100%');
-        setImportant(el, 'max-width', EXPANDED_WIDTH);
+        matches.push(el);
       }
+    });
+
+    matches.forEach((el) => {
+      setImportant(el, 'width', '100%');
+      setImportant(el, 'max-width', EXPANDED_WIDTH);
+      expandedElements.add(el);
     });
   }
 
