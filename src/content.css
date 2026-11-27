@@ -2,3 +2,23 @@ html.gmail-hovercard-expander-frame * {
   max-width: 600px !important;
   text-overflow: clip !important;
 }
+
+html.gmail-hovercard-expander-frame .YEY9Zd {
+  box-sizing: border-box;
+  width: max-content !important;
+}
+
+html.gmail-hovercard-expander-frame .LBFCTd:has(a[jsname="YheIzf"]) {
+  position: relative;
+  width: max-content;
+  max-width: 100% !important;
+}
+
+html.gmail-hovercard-expander-frame .LBFCTd:hover [jsname="a4mB1e"] > button,
+html.gmail-hovercard-expander-frame .LBFCTd:focus-within [jsname="a4mB1e"] > button {
+  position: absolute !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: 0;
+  margin: 0;
+  background: var(--gm3-sys-color-surface-container-low, #f8fafd);
+}

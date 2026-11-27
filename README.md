@@ -1,13 +1,14 @@
 # Gmail Hovercard Expander
 
-A Chrome extension (Manifest V3) that expands the Gmail contact hovercard, so names and email addresses are shown in full instead of being cut off with an ellipsis (`...`).
+A Chrome extension (Manifest V3) that expands the Gmail contact hovercard to show more of long names and email addresses.
 
 ## What it does
 
 When you hover over a contact in Gmail, a small card appears with the contact's details. By default, long names and email addresses in that card are truncated. This extension:
 
-- Widens the hovercard from 340px to 600px.
-- Removes the text truncation so long names and addresses are fully visible.
+- Widens the hovercard as needed, from 340px up to 600px.
+- Shows more of long names and addresses, up to the available width.
+- Keeps the card's width stable when the copy button appears over the email address.
 
 The extension only runs on `mail.google.com` and on the Google Contacts hovercard widget, and it does not collect or send any data.
 
