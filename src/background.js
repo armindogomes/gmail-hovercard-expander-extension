@@ -1,6 +1,5 @@
 const GMAIL_URL_PATTERN = 'https://mail.google.com/*';
 
-// Abas do Gmail abertas antes da instalação não recebem o content script automaticamente.
 async function injectIntoOpenGmailTabs() {
   const tabs = await chrome.tabs.query({ url: GMAIL_URL_PATTERN });
 
@@ -10,7 +9,6 @@ async function injectIntoOpenGmailTabs() {
       await chrome.scripting.insertCSS({ target, files: ['content.css'] });
       await chrome.scripting.executeScript({ target, files: ['content.js'] });
     } catch (error) {
-      // Abas que não aceitam injeção (ex.: páginas de erro ou descarregadas) são ignoradas.
     }
   }
 }

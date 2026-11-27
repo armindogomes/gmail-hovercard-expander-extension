@@ -1,4 +1,3 @@
-/* Escopo restrito ao frame do hovercard (classe definida em content.js); aplicado globalmente quebraria o layout do Gmail. */
 html.gmail-hovercard-expander-frame * {
   max-width: 600px !important;
   text-overflow: clip !important;

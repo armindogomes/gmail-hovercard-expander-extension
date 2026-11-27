@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  // Evita observers duplicados quando o script é injetado em uma aba que já o possui.
   if (window.__gmailHovercardExpanderLoaded) return;
   window.__gmailHovercardExpanderLoaded = true;
 
@@ -28,7 +27,6 @@
     el.style.setProperty(property, value, 'important');
   }
 
-  // Estilos inline originais de cada elemento alterado, para restaurar quando o card não estiver mais visível.
   const savedStyles = new Map();
   const SIZING_PROPS = ['width', 'max-width'];
 
@@ -85,7 +83,6 @@
   const expandedElements = new WeakSet();
 
   function expandCardText() {
-    // Leituras antes das escritas: intercalá-las força um recálculo de layout por elemento.
     const matches = [];
     document.querySelectorAll('div, c-wiz').forEach((el) => {
       if (expandedElements.has(el)) return;
@@ -104,7 +101,6 @@
 
   function initGmailFrame() {
     syncHovercardSizing();
-    // A sincronização é idempotente: não altera estilos já corretos, então as mutações causadas por ela não geram loop.
     new MutationObserver(() => schedule(syncHovercardSizing)).observe(document.documentElement, {
       childList: true,
       subtree: true,
@@ -116,7 +112,6 @@
   function initHovercardFrame() {
     document.documentElement.classList.add(FRAME_CLASS);
     expandCardText();
-    // Somente childList: alterações de estilo feitas aqui não devem disparar o observer novamente.
     new MutationObserver(() => schedule(expandCardText)).observe(document.documentElement, {
       childList: true,
       subtree: true
