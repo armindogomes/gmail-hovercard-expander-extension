@@ -12,6 +12,8 @@ When you hover over a contact in Gmail, a small card appears with the contact's 
 
 The extension only runs on `mail.google.com` and on the Google Contacts hovercard widget, and it does not collect or send any data.
 
+The `management` permission lets the extension resume on already-open Gmail tabs when it is re-enabled. Disabling or uninstalling it restores the original hovercard styling.
+
 ## Installation
 
 1. Clone or download this repository.

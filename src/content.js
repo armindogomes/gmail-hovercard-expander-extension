@@ -14,14 +14,17 @@
   const MAX_WIDTH = 600;
   const SIZE_MESSAGE = 'gmail-hovercard-expander-size';
   const SIZE_REQUEST = 'gmail-hovercard-expander-size-request';
+  const CLEANUP_EVENT = 'gmail-hovercard-expander-cleanup';
 
-  let scheduled = false;
+  document.dispatchEvent(new Event(CLEANUP_EVENT));
+
+  let animationFrame = null;
+  let active = true;
 
   function schedule(task) {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
+    if (!active || animationFrame !== null) return;
+    animationFrame = requestAnimationFrame(() => {
+      animationFrame = null;
       task();
     });
   }
@@ -83,12 +86,13 @@
           setImportant(el, prop, value);
         }
       }
-      if (isNew) el.contentWindow.postMessage({ type: SIZE_REQUEST }, `https://${CONTACTS_HOST}`);
+      // The iframe may still contain Gmail's initial document while it navigates.
+      if (isNew) el.contentWindow.postMessage({ type: SIZE_REQUEST }, '*');
     });
   }
 
   function initGmailFrame() {
-    window.addEventListener('message', (event) => {
+    const onMessage = (event) => {
       if (event.origin !== `https://${CONTACTS_HOST}` || event.data?.type !== SIZE_MESSAGE ||
           !Number.isFinite(event.data.width)) return;
       for (const [iframe, saved] of savedStyles) {
@@ -98,14 +102,22 @@
           break;
         }
       }
-    });
+    };
+    window.addEventListener('message', onMessage);
     syncHovercardSizing();
-    new MutationObserver(() => schedule(syncHovercardSizing)).observe(document.documentElement, {
+    const observer = new MutationObserver(() => schedule(syncHovercardSizing));
+    observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ['src', 'style', 'class', 'hidden']
     });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('message', onMessage);
+      for (const [el, saved] of savedStyles) restoreStyles(el, saved.styles);
+      savedStyles.clear();
+    };
   }
 
   function initHovercardFrame() {
@@ -127,23 +139,69 @@
         reportSize();
       }
     };
-    window.addEventListener('message', (event) => {
+    const onMessage = (event) => {
       if (event.origin === `https://${GMAIL_HOST}` && event.source === window.parent &&
           event.data?.type === SIZE_REQUEST) {
         observeCard();
         reportSize();
       }
-    });
+    };
+    window.addEventListener('message', onMessage);
     observeCard();
-    new MutationObserver(() => schedule(observeCard)).observe(document.documentElement, {
+    const observer = new MutationObserver(() => schedule(observeCard));
+    observer.observe(document.documentElement, {
       childList: true,
       subtree: true
     });
+    return () => {
+      observer.disconnect();
+      resizeObserver.disconnect();
+      window.removeEventListener('message', onMessage);
+      document.documentElement.classList.remove(FRAME_CLASS);
+    };
   }
 
+  let cleanup;
   if (location.hostname === GMAIL_HOST) {
-    initGmailFrame();
+    cleanup = initGmailFrame();
   } else if (location.hostname === CONTACTS_HOST && location.pathname.startsWith(HOVERCARD_PATH)) {
-    initHovercardFrame();
+    cleanup = initHovercardFrame();
+  }
+
+  if (cleanup) {
+    const interval = setInterval(checkContext, 1000);
+    let reconnectTimer = null;
+
+    function shutdown() {
+      if (!active) return;
+      active = false;
+      clearInterval(interval);
+      if (reconnectTimer !== null) clearTimeout(reconnectTimer);
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+      document.removeEventListener(CLEANUP_EVENT, shutdown);
+      cleanup();
+      delete window.__gmailHovercardExpanderLoaded;
+    }
+
+    function checkContext() {
+      if (!chrome.runtime?.id) shutdown();
+    }
+
+    function connect() {
+      const port = chrome.runtime.connect();
+      port.onDisconnect.addListener(() => {
+        const error = chrome.runtime?.lastError;
+        checkContext();
+        if (active) {
+          if (error) console.error('Hovercard expander connection lost:', error.message);
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            connect();
+          }, 1000);
+        }
+      });
+    }
+    document.addEventListener(CLEANUP_EVENT, shutdown);
+    connect();
   }
 })();
