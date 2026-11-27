@@ -6,8 +6,8 @@
 
   const GMAIL_HOST = 'mail.google.com';
   const CONTACTS_HOST = 'contacts.google.com';
-  const HOVERCARD_PATH = '/widget/hovercard';
-  const HOVERCARD_IFRAME_SELECTOR = 'iframe[src*="contacts.google.com/widget/hovercard"]';
+  const HOVERCARD_PATH_PATTERN = /^\/(?:u\/\d+\/)?widget\/hovercard(?:\/|$)/;
+  const HOVERCARD_IFRAME_SELECTOR = 'iframe[src^="https://contacts.google.com/"][src*="/widget/hovercard"]';
   const FRAME_CLASS = 'gmail-hovercard-expander-frame';
   const CARD_SELECTOR = '.YEY9Zd';
   const MIN_WIDTH = 340;
@@ -164,7 +164,7 @@
   let cleanup;
   if (location.hostname === GMAIL_HOST) {
     cleanup = initGmailFrame();
-  } else if (location.hostname === CONTACTS_HOST && location.pathname.startsWith(HOVERCARD_PATH)) {
+  } else if (location.hostname === CONTACTS_HOST && HOVERCARD_PATH_PATTERN.test(location.pathname)) {
     cleanup = initHovercardFrame();
   }
 
