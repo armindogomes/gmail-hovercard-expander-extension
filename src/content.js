@@ -1,13 +1,17 @@
 (() => {
   'use strict';
 
+  // Evita observers duplicados quando o script é injetado em uma aba que já o possui.
+  if (window.__gmailHovercardExpanderLoaded) return;
+  window.__gmailHovercardExpanderLoaded = true;
+
   const GMAIL_HOST = 'mail.google.com';
   const CONTACTS_HOST = 'contacts.google.com';
   const HOVERCARD_PATH = '/widget/hovercard';
   const HOVERCARD_IFRAME_SELECTOR = 'iframe[src*="contacts.google.com/widget/hovercard"]';
   const FRAME_CLASS = 'gmail-hovercard-expander-frame';
   const CARD_ORIGINAL_WIDTH = '340px';
-  const EXPANDED_WIDTH = '500px';
+  const EXPANDED_WIDTH = '600px';
 
   let scheduled = false;
 

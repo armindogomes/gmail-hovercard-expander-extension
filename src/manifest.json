@@ -1,6 +1,6 @@
 {
   "name": "__MSG_name__",
-  "version": "1.0.5",
+  "version": "1.0.8",
   "description": "__MSG_description__",
   "default_locale": "en",
   "manifest_version": 3,
@@ -11,6 +11,14 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["scripting"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://contacts.google.com/widget/hovercard/*"
+  ],
   "content_scripts": [
     {
       "js": ["content.js"],
