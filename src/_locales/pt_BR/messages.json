@@ -4,7 +4,7 @@
     "description": "Nome da extensão."
   },
   "description": {
-    "message": "Expande o cartão de contato do Gmail para exibir nomes e endereços de e-mail completos, sem reticências (...).",
+    "message": "Expande o cartão de contato do Gmail para exibir endereços de e-mail completos sem reticências (...).",
     "description": "Descrição da extensão."
   }
 }

@@ -4,7 +4,7 @@
     "description": "Extension name."
   },
   "description": {
-    "message": "Expands the Gmail contact hovercard so names and email addresses are shown in full, without ellipsis (...).",
+    "message": "Expands the Gmail contact hovercard so email addresses are shown in full without ellipsis (...).",
     "description": "Extension description."
   }
 }
