@@ -188,6 +188,9 @@
     }
 
     function connect() {
+      // The extension may have been reloaded while the reconnect timer was pending.
+      checkContext();
+      if (!active) return;
       const port = chrome.runtime.connect();
       port.onDisconnect.addListener(() => {
         const error = chrome.runtime?.lastError;
